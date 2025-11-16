@@ -1,0 +1,1025 @@
+-- Services
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+
+local G2L = {}
+
+-- helper to prefer gethui if available
+local function try_get_hui()
+    local ok, hui = pcall(function()
+        if typeof(gethui) == "function" then
+            return gethui()
+        end
+        return nil
+    end)
+    
+    if ok and hui then
+ 
+        return hui
+    end
+    return nil
+end
+
+local chosenParent = nil
+local huiParent = try_get_hui()
+if huiParent then
+    -- prefer HGui if available
+    G2L["ScreenGui_1"] = Instance.new("ScreenGui")
+    if syn and typeof(syn.protect_gui) == "function" then
+        pcall(function() syn.protect_gui(G2L["ScreenGui_1"]) end)
+    end
+    G2L["ScreenGui_1"].Parent = huiParent
+    chosenParent = huiParent
+else
+    G2L["ScreenGui_1"] = Instance.new("ScreenGui")
+    if syn and typeof(syn.protect_gui) == "function" then
+    
+     
+	    pcall(function() syn.protect_gui(G2L["ScreenGui_1"]) end)
+        G2L["ScreenGui_1"].Parent = CoreGui
+        chosenParent = CoreGui
+    else
+        G2L["ScreenGui_1"].Parent = LocalPlayer:WaitForChild("PlayerGui")
+        chosenParent = LocalPlayer:WaitForChild("PlayerGui")
+    end
+end
+
+G2L["ScreenGui_1"].ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+G2L["ScreenGui_1"].Name = "YourFixedUI"
+
+-- Tags
+CollectionService:AddTag(G2L["ScreenGui_1"], "main")
+
+-- Base Frame
+G2L["Base_2"] = Instance.new("Frame", G2L["ScreenGui_1"])
+G2L["Base_2"].BorderSizePixel = 0
+G2L["Base_2"].BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+G2L["Base_2"].Size = UDim2.new(0.55291, 0, 0.87355, 0)
+G2L["Base_2"].Position = UDim2.new(0.01294, 0, 0.10811, 0)
+G2L["Base_2"].Name = "Base"
+G2L["Base_2"].BackgroundTransparency = 0.4
+
+-- ======= PANELS =======
+
+-- Categories Panel (Middle)
+G2L["Categories_3"] = Instance.new("Frame", G2L["Base_2"])
+G2L["Categories_3"].BorderSizePixel = 0
+G2L["Categories_3"].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+G2L["Categories_3"].Size = UDim2.new(0.33445, 0, 0.9703, 0)
+G2L["Categories_3"].Position = UDim2.new(0.13378, 0, 0.01485, 0)
+G2L["Categories_3"].Name = "Categories"
+G2L["Categories_3"].BackgroundTransparency = 1
+
+G2L["UICorner_4"] = Instance.new("UICorner", G2L["Categories_3"])
+G2L["UIStroke_5"] = Instance.new("UIStroke", G2L["Categories_3"])
+G2L["UIStroke_5"].Transparency = 0 
+G2L["UIStroke_5"].Thickness = 4
+G2L["UIStroke_5"].Color = Color3.fromRGB(255, 255, 255)
+
+-- Links Panel (Left)
+G2L["Links_12"] = Instance.new("Frame", G2L["Base_2"])
+G2L["Links_12"].BorderSizePixel = 0
+G2L["Links_12"].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+G2L["Links_12"].Size = UDim2.new(0.10702, 0, 0.9703, 0)
+G2L["Links_12"].Position = UDim2.new(0.01003, 0, 0.01485, 0)
+G2L["Links_12"].Name = "Links"
+G2L["Links_12"].BackgroundTransparency = 1
+G2L["UICorner_13"] = Instance.new("UICorner", G2L["Links_12"])
+G2L["UIStroke_14"] = Instance.new("UIStroke", G2L["Links_12"])
+G2L["UIStroke_14"].Transparency = 0 
+G2L["UIStroke_14"].Thickness = 4
+G2L["UIStroke_14"].Color = Color3.fromRGB(255, 255, 255)
+
+-- ======= [MODIFIED] MODULES PANEL (RIGHT) =======
+G2L["Modules_15"] = Instance.new("Frame", G2L["Base_2"])
+G2L["Modules_15"].BorderSizePixel = 0
+G2L["Modules_15"].BackgroundColor3 = Color3.fromRGB(10, 10, 10) -- Match settings/shortcuts
+G2L["Modules_15"].Size = UDim2.new(0.50502, 0, 0.9703, 0)
+G2L["Modules_15"].Position = UDim2.new(0.48495, 0, 0.01485, 0)
+G2L["Modules_15"].Name = "Modules"
+G2L["Modules_15"].BackgroundTransparency = 0.8 -- [MODIFIED] Make this slightly transparent like the image
+G2L["Modules_15"].Visible = false 
+G2L["UICorner_16"] = Instance.new("UICorner", G2L["Modules_15"])
+G2L["UIStroke_17"] = Instance.new("UIStroke", G2L["Modules_15"])
+G2L["UIStroke_17"].Transparency = 0 
+G2L["UIStroke_17"].Thickness = 4
+G2L["UIStroke_17"].Color = Color3.fromRGB(255, 255, 255)
+
+-- [NEW] Title for the Modules panel
+local ModulesLabel = Instance.new("TextLabel", G2L["Modules_15"])
+ModulesLabel.Size = UDim2.new(1, -20, 0, 50)
+ModulesLabel.Position = UDim2.new(0.5, 0, 0, 10)
+ModulesLabel.AnchorPoint = Vector2.new(0.5, 0)
+ModulesLabel.Text = "MODULES" -- Title
+local okFont, _ = pcall(function() return Enum.Font.FredokaOne end)
+ModulesLabel.Font = okFont and Enum.Font.FredokaOne or Enum.Font.SourceSansBold
+ModulesLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+ModulesLabel.TextScaled = true
+ModulesLabel.BackgroundTransparency = 1
+
+-- [NEW] Scrolling frame for the modules
+local ModuleScroll = Instance.new("ScrollingFrame")
+ModuleScroll.Name = "ModuleScroll"
+ModuleScroll.Parent = G2L["Modules_15"]
+ModuleScroll.Size = UDim2.new(1, 0, 1, -60) -- Fill panel, leaving 60px for title
+ModuleScroll.Position = UDim2.new(0, 0, 0, 60) -- Position below title
+ModuleScroll.BackgroundTransparency = 1
+ModuleScroll.BorderSizePixel = 0
+ModuleScroll.ScrollBarThickness = 6 -- Scrollbar
+ModuleScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y -- [MODIFIED]
+ModuleScroll.CanvasSize = UDim2.new(0,0,0,0) -- [MODIFIED] Let AutomaticCanvasSize handle this
+
+local ModuleListLayout = Instance.new("UIListLayout", ModuleScroll)
+ModuleListLayout.Padding = UDim.new(0, 10)
+ModuleListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+ModuleListLayout.SortOrder = Enum.SortOrder.LayoutOrder -- [NEW]
+
+local ModulePadding = Instance.new("UIPadding", ModuleScroll)
+ModulePadding.PaddingTop = UDim.new(0, 10)
+ModulePadding.PaddingLeft = UDim2.new(0, 10)
+ModulePadding.PaddingRight = UDim2.new(0, 10)
+ModulePadding.PaddingBottom = UDim2.new(0, 10)
+
+-- =========================================
+
+-- Base UICorner
+G2L["UICorner_b"] = Instance.new("UICorner", G2L["Base_2"])
+
+-- Minimize frame + button
+G2L["Minimize_c"] = Instance.new("Frame", G2L["Base_2"])
+G2L["Minimize_c"].BorderSizePixel = 0
+G2L["Minimize_c"].BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+G2L["Minimize_c"].Size = UDim2.new(0.10368, 0, 0.15347, 0)
+G2L["Minimize_c"].Position = UDim2.new(0.88629, 0, -0.18317, 0)
+G2L["Minimize_c"].Name = "Minimize"
+G2L["Minimize_c"].BackgroundTransparency = 0.4
+G2L["UICorner_d"] = Instance.new("UICorner", G2L["Minimize_c"])
+
+G2L["TextButton_e"] = Instance.new("TextButton", G2L["Minimize_c"])
+G2L["TextButton_e"].BorderSizePixel = 0
+G2L["TextButton_e"].TextSize = 60
+G2L["TextButton_e"].TextColor3 = Color3.fromRGB(255, 255, 255)
+G2L["TextButton_e"].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+-- keep original font if available;
+-- fallback if not
+if okFont then
+    G2L["TextButton_e"].Font = Enum.Font.FredokaOne
+else
+    G2L["TextButton_e"].Font = Enum.Font.SourceSansBold
+end
+G2L["TextButton_e"].BackgroundTransparency = 1
+G2L["TextButton_e"].Size = UDim2.new(1.12903, 0, 1.12903, 0)
+G2L["TextButton_e"].Text = "X"
+G2L["TextButton_e"].Position = UDim2.new(-0.06452, 0, -0.06452, 0)
+G2L["UICorner_f"] = Instance.new("UICorner", G2L["TextButton_e"])
+G2L["UIStroke_10"] = Instance.new("UIStroke", G2L["Minimize_c"])
+G2L["UIStroke_10"].Transparency = 0 
+G2L["UIStroke_10"].Thickness = 4
+G2L["UIStroke_10"].Color = Color3.fromRGB(255, 255, 255)
+G2L["UISizeConstraint_11"] = Instance.new("UISizeConstraint", G2L["Minimize_c"])
+
+-- Base Frame constraints
+G2L["UIStroke_22"] = Instance.new("UIStroke", G2L["Base_2"])
+G2L["UIStroke_22"].Transparency = 0 
+G2L["UIStroke_22"].Thickness = 4
+G2L["UIStroke_22"].Color = Color3.fromRGB(255, 255, 255)
+G2L["UISizeConstraint_23"] = Instance.new("UISizeConstraint", G2L["Base_2"])
+G2L["UIAspectRatioConstraint_24"] = Instance.new("UIAspectRatioConstraint", G2L["Base_2"])
+G2L["UIAspectRatioConstraint_24"].AspectRatio = 1.4802
+
+-- Logo
+G2L["Logo_25"] = Instance.new("Frame", G2L["ScreenGui_1"])
+G2L["Logo_25"].BorderSizePixel = 0
+G2L["Logo_25"].BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+G2L["Logo_25"].Size = UDim2.new(0.26998, 0, 0.13406, 0)
+G2L["Logo_25"].Position = UDim2.new(0.01479, 0, -0.05189, 0)
+G2L["Logo_25"].Name = "Logo"
+G2L["Logo_25"].BackgroundTransparency = 0.4
+G2L["UICorner_26"] = Instance.new("UICorner", G2L["Logo_25"])
+
+G2L["TextLabel_27"] = Instance.new("TextLabel", G2L["Logo_25"])
+G2L["TextLabel_27"].BorderSizePixel = 0
+G2L["TextLabel_27"].TextSize = 60
+if okFont then
+    G2L["TextLabel_27"].Font = Enum.Font.FredokaOne
+else
+    G2L["TextLabel_27"].Font = Enum.Font.SourceSansBold
+end
+G2L["TextLabel_27"].TextColor3 = Color3.fromRGB(255, 255, 255)
+G2L["TextLabel_27"].BackgroundTransparency = 1
+G2L["TextLabel_27"].Size = UDim2.new(0.76027, 0, 0.70968, 0)
+G2L["TextLabel_27"].Text = "TOOLBOX"
+G2L["TextLabel_27"].Position = UDim2.new(0.10959, 0, 0.16129, 0)
+
+G2L["UIStroke_28"] = Instance.new("UIStroke", G2L["Logo_25"])
+G2L["UIStroke_28"].Transparency = 0 
+G2L["UIStroke_28"].Thickness = 4
+G2L["UIStroke_28"].Color = Color3.fromRGB(255, 255, 255)
+G2L["UISizeConstraint_29"] = Instance.new("UISizeConstraint", G2L["Logo_25"])
+G2L["UIAspectRatioConstraint_2a"] = Instance.new("UIAspectRatioConstraint", G2L["Logo_25"])
+G2L["UIAspectRatioConstraint_2a"].AspectRatio = 4.7096
+
+-- =======================================================
+-- ======= [NEW] RE-CREATED WIND UI MODULE ELEMENTS ======
+-- =======================================================
+
+-- Colors and common settings for the new elements
+local moduleColors = {
+    Background = Color3.fromRGB(30, 30, 30),
+    Text = Color3.fromRGB(255, 255, 255),
+    TextDisabled = Color3.fromRGB(120, 120, 120),
+    Toggle = {
+        On = Color3.fromRGB(26, 174, 93),
+        Off = Color3.fromRGB(75, 75, 75),
+        Thumb = Color3.fromRGB(255, 255, 255)
+    },
+    Slider = {
+        Track = Color3.fromRGB(75, 75, 75),
+        Progress = Color3.fromRGB(26, 174, 93),
+        Thumb = Color3.fromRGB(255, 255, 255)
+    },
+    Dropdown = {
+        Background = Color3.fromRGB(45, 45, 45),
+        Hover = Color3.fromRGB(60, 60, 60),
+        Stroke = Color3.fromRGB(75, 75, 75)
+    },
+    Keybind = {
+        Background = Color3.fromRGB(45, 45, 45),
+        Hover = Color3.fromRGB(60, 60, 60),
+    }
+}
+local moduleFont = okFont and Enum.Font.FredokaOne or Enum.Font.SourceSansBold
+local moduleTweenInfo = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+--[[
+    HELPER FUNCTION: createModuleToggle
+    Creates a module row with a TextLabel and a Toggle switch.
+]]
+local function createModuleToggle(name, default, callback)
+    local isOn = default or false
+    
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Name = name
+    MainFrame.Size = UDim2.new(1, 0, 0, 30)
+    MainFrame.BackgroundTransparency = 1
+    
+    local ModuleName = Instance.new("TextLabel", MainFrame)
+    ModuleName.Name = "ModuleName"
+    ModuleName.Size = UDim2.new(0.8, 0, 1, 0)
+    ModuleName.BackgroundTransparency = 1
+    ModuleName.Font = moduleFont
+    ModuleName.Text = name
+    ModuleName.TextColor3 = moduleColors.Text
+    ModuleName.TextSize = 18
+    ModuleName.TextXAlignment = Enum.TextXAlignment.Left
+    
+    -- Create Toggle Switch
+    local ToggleButton = Instance.new("TextButton", MainFrame)
+    ToggleButton.Name = "ToggleButton"
+    ToggleButton.Size = UDim2.new(0, 50, 0, 26)
+    ToggleButton.Position = UDim2.new(1, 0, 0.5, 0)
+    ToggleButton.AnchorPoint = Vector2.new(1, 0.5)
+    ToggleButton.Text = ""
+    ToggleButton.AutoButtonColor = false
+    
+    local ToggleTrack = Instance.new("Frame", ToggleButton)
+    ToggleTrack.Name = "Track"
+    ToggleTrack.Size = UDim2.new(1, 0, 1, 0)
+    ToggleTrack.BackgroundColor3 = isOn and moduleColors.Toggle.On or moduleColors.Toggle.Off
+    local trackCorner = Instance.new("UICorner", ToggleTrack)
+    trackCorner.CornerRadius = UDim.new(0.5, 0)
+    
+    local ToggleThumb = Instance.new("Frame", ToggleTrack)
+    ToggleThumb.Name = "Thumb"
+    ToggleThumb.Size = UDim2.new(0, 20, 0, 20)
+    ToggleThumb.Position = isOn and UDim2.new(1, -23, 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
+    ToggleThumb.AnchorPoint = Vector2.new(0.5, 0.5)
+    ToggleThumb.BackgroundColor3 = moduleColors.Toggle.Thumb
+    local thumbCorner = Instance.new("UICorner", ToggleThumb)
+    thumbCorner.CornerRadius = UDim.new(0.5, 0)
+    
+    -- Toggle Logic
+    ToggleButton.MouseButton1Click:Connect(function()
+        isOn = not isOn
+        local newPos = isOn and UDim2.new(1, -23, 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
+        local newColor = isOn and moduleColors.Toggle.On or moduleColors.Toggle.Off
+        
+        TweenService:Create(ToggleThumb, moduleTweenInfo, {Position = newPos}):Play()
+        TweenService:Create(ToggleTrack, moduleTweenInfo, {BackgroundColor3 = newColor}):Play()
+        
+        if callback then
+            callback(isOn)
+        end
+    end)
+    
+    return MainFrame
+end
+
+--[[
+    HELPER FUNCTION: createModuleSlider
+    Creates a module row with a TextLabel and a Slider.
+]]
+local function createModuleSlider(name, min, max, default, callback)
+    local value = default or min
+    
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Name = name
+    MainFrame.Size = UDim2.new(1, 0, 0, 40)
+    MainFrame.BackgroundTransparency = 1
+    
+    local TopFrame = Instance.new("Frame", MainFrame)
+    TopFrame.Size = UDim2.new(1, 0, 0, 20)
+    TopFrame.BackgroundTransparency = 1
+    
+    local ModuleName = Instance.new("TextLabel", TopFrame)
+    ModuleName.Name = "ModuleName"
+    ModuleName.Size = UDim2.new(0.7, 0, 1, 0)
+    ModuleName.BackgroundTransparency = 1
+    ModuleName.Font = moduleFont
+    ModuleName.Text = name
+    ModuleName.TextColor3 = moduleColors.Text
+    ModuleName.TextSize = 18
+    ModuleName.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local ValueLabel = Instance.new("TextLabel", TopFrame)
+    ValueLabel.Name = "ValueLabel"
+    ValueLabel.Size = UDim2.new(0.3, 0, 1, 0)
+    ValueLabel.Position = UDim2.new(0.7, 0, 0, 0)
+    ValueLabel.BackgroundTransparency = 1
+    ValueLabel.Font = moduleFont
+    ValueLabel.Text = tostring(value)
+    ValueLabel.TextColor3 = moduleColors.TextDisabled
+    ValueLabel.TextSize = 16
+    ValueLabel.TextXAlignment = Enum.TextXAlignment.Right
+    
+    local SliderFrame = Instance.new("Frame", MainFrame)
+    SliderFrame.Size = UDim2.new(1, 0, 0, 10)
+    SliderFrame.Position = UDim2.new(0, 0, 0, 25)
+    SliderFrame.BackgroundTransparency = 1
+    
+    local SliderTrack = Instance.new("Frame", SliderFrame)
+    SliderTrack.Name = "Track"
+    SliderTrack.Size = UDim2.new(1, 0, 0, 6)
+    SliderTrack.Position = UDim2.new(0, 0, 0.5, 0)
+    SliderTrack.AnchorPoint = Vector2.new(0, 0.5)
+    SliderTrack.BackgroundColor3 = moduleColors.Slider.Track
+    local trackCorner = Instance.new("UICorner", SliderTrack)
+    trackCorner.CornerRadius = UDim.new(0.5, 0)
+    
+    local SliderProgress = Instance.new("Frame", SliderTrack)
+    SliderProgress.Name = "Progress"
+    local percent = (value - min) / (max - min)
+    SliderProgress.Size = UDim2.new(percent, 0, 1, 0)
+    SliderProgress.BackgroundColor3 = moduleColors.Slider.Progress
+    local progressCorner = Instance.new("UICorner", SliderProgress)
+    progressCorner.CornerRadius = UDim.new(0.5, 0)
+    
+    local SliderThumb = Instance.new("Frame", SliderTrack)
+    SliderThumb.Name = "Thumb"
+    SliderThumb.Size = UDim2.new(0, 16, 0, 16)
+    SliderThumb.Position = UDim2.new(percent, 0, 0.5, 0)
+    SliderThumb.AnchorPoint = Vector2.new(0.5, 0.5)
+    SliderThumb.BackgroundColor3 = moduleColors.Slider.Thumb
+    local thumbCorner = Instance.new("UICorner", SliderThumb)
+    thumbCorner.CornerRadius = UDim.new(0.5, 0)
+    
+    -- Slider Logic
+    local isDragging = false
+    
+    local function updateSlider(inputX)
+        local trackPos = SliderTrack.AbsolutePosition.X
+        local trackWidth = SliderTrack.AbsoluteSize.X
+        local relativeX = math.clamp(inputX - trackPos, 0, trackWidth)
+        local newPercent = relativeX / trackWidth
+        
+        value = math.floor((min + (max - min) * newPercent) + 0.5)
+        ValueLabel.Text = tostring(value)
+        
+        SliderProgress.Size = UDim2.new(newPercent, 0, 1, 0)
+        SliderThumb.Position = UDim2.new(newPercent, 0, 0.5, 0)
+        
+        if callback then
+            callback(value)
+        end
+    end
+    
+    SliderTrack.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            isDragging = true
+            updateSlider(input.Position.X)
+        end
+    end)
+    
+    SliderTrack.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            isDragging = false
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if isDragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            updateSlider(input.Position.X)
+        end
+    end)
+    
+    return MainFrame
+end
+
+--[[
+    HELPER FUNCTION: createModuleDropdown
+    Creates a module row with a TextLabel and a Dropdown menu.
+]]
+local function createModuleDropdown(name, options, default, callback)
+    local selectedOption = default or options[1]
+    local isOpen = false
+    
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Name = name
+    MainFrame.Size = UDim2.new(1, 0, 0, 30)
+    MainFrame.BackgroundTransparency = 1
+    MainFrame.ZIndex = 2
+    
+    local ModuleName = Instance.new("TextLabel", MainFrame)
+    ModuleName.Name = "ModuleName"
+    ModuleName.Size = UDim2.new(0.5, 0, 1, 0)
+    ModuleName.BackgroundTransparency = 1
+    ModuleName.Font = moduleFont
+    ModuleName.Text = name
+    ModuleName.TextColor3 = moduleColors.Text
+    ModuleName.TextSize = 18
+    ModuleName.TextXAlignment = Enum.TextXAlignment.Left
+    
+    -- Dropdown Button
+    local DropdownButton = Instance.new("TextButton", MainFrame)
+    DropdownButton.Name = "DropdownButton"
+    DropdownButton.Size = UDim2.new(0.5, 0, 1, 0)
+    DropdownButton.Position = UDim2.new(0.5, 0, 0, 0)
+    DropdownButton.BackgroundColor3 = moduleColors.Dropdown.Background
+    DropdownButton.Text = ""
+    DropdownButton.AutoButtonColor = false
+    local dbCorner = Instance.new("UICorner", DropdownButton)
+    dbCorner.CornerRadius = UDim.new(0, 6)
+    
+    local dbText = Instance.new("TextLabel", DropdownButton)
+    dbText.Size = UDim2.new(1, -20, 1, 0)
+    dbText.Position = UDim2.new(0, 10, 0, 0)
+    dbText.BackgroundTransparency = 1
+    dbText.Font = moduleFont
+    dbText.TextColor3 = moduleColors.Text
+    dbText.TextSize = 16
+    dbText.Text = selectedOption
+    dbText.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local dbIcon = Instance.new("TextLabel", DropdownButton)
+    dbIcon.Size = UDim2.new(0, 20, 1, 0)
+    dbIcon.Position = UDim2.new(1, -20, 0, 0)
+    dbIcon.BackgroundTransparency = 1
+    dbIcon.Font = moduleFont
+    dbIcon.TextColor3 = moduleColors.Text
+    dbIcon.TextSize = 16
+    dbIcon.Text = "▼"
+    
+    -- Dropdown List
+    local DropdownList = Instance.new("ScrollingFrame", MainFrame)
+    DropdownList.Name = "DropdownList"
+    DropdownList.Size = UDim2.new(0.5, 0, 0, 100) -- Default height
+    DropdownList.Position = UDim2.new(0.5, 0, 1, 5) -- Below button
+    DropdownList.BackgroundColor3 = moduleColors.Dropdown.Background
+    DropdownList.BorderSizePixel = 0
+    DropdownList.ScrollBarThickness = 4
+    DropdownList.Visible = false
+    DropdownList.ClipsDescendants = true
+    DropdownList.ZIndex = 10
+    local dlCorner = Instance.new("UICorner", DropdownList)
+    dlCorner.CornerRadius = UDim.new(0, 6)
+    
+    local dlListLayout = Instance.new("UIListLayout", DropdownList)
+    dlListLayout.Padding = UDim.new(0, 2)
+    
+    local function closeDropdown()
+        isOpen = false
+        DropdownList.Visible = false
+        dbIcon.Text = "▼"
+        MainFrame.Size = UDim2.new(1, 0, 0, 30) -- Contract
+        MainFrame.ZIndex = 2
+    end
+    
+    for _, option in ipairs(options) do
+        local OptionButton = Instance.new("TextButton", DropdownList)
+        OptionButton.Name = option
+        OptionButton.Size = UDim2.new(1, 0, 0, 30)
+        OptionButton.BackgroundColor3 = moduleColors.Dropdown.Background
+        OptionButton.Text = option
+        OptionButton.Font = moduleFont
+        OptionButton.TextColor3 = moduleColors.Text
+        OptionButton.TextSize = 16
+        OptionButton.AutoButtonColor = false
+        
+        OptionButton.MouseEnter:Connect(function()
+            OptionButton.BackgroundColor3 = moduleColors.Dropdown.Hover
+        end)
+        OptionButton.MouseLeave:Connect(function()
+            OptionButton.BackgroundColor3 = moduleColors.Dropdown.Background
+        end)
+        
+        OptionButton.MouseButton1Click:Connect(function()
+            selectedOption = option
+            dbText.Text = option
+            closeDropdown()
+            if callback then
+                callback(selectedOption)
+            end
+        end)
+    end
+    
+    -- Toggle Logic
+    DropdownButton.MouseButton1Click:Connect(function()
+        isOpen = not isOpen
+        if isOpen then
+            DropdownList.Visible = true
+            dbIcon.Text = "▲"
+            MainFrame.Size = UDim2.new(1, 0, 0, 135) -- Expand
+            MainFrame.ZIndex = 10
+        else
+            closeDropdown()
+        end
+    end)
+    
+    return MainFrame
+end
+
+--[[
+    HELPER FUNCTION: createModuleKeybind
+    Creates a module row with a TextLabel and a Keybind button.
+]]
+local function createModuleKeybind(name, default, callback)
+    local currentKey = default or "..."
+    local isBinding = false
+    
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Name = name
+    MainFrame.Size = UDim2.new(1, 0, 0, 30)
+    MainFrame.BackgroundTransparency = 1
+    
+    local ModuleName = Instance.new("TextLabel", MainFrame)
+    ModuleName.Name = "ModuleName"
+    ModuleName.Size = UDim2.new(0.5, 0, 1, 0)
+    ModuleName.BackgroundTransparency = 1
+    ModuleName.Font = moduleFont
+    ModuleName.Text = name
+    ModuleName.TextColor3 = moduleColors.Text
+    ModuleName.TextSize = 18
+    ModuleName.TextXAlignment = Enum.TextXAlignment.Left
+    
+    -- Keybind Button
+    local KeybindButton = Instance.new("TextButton", MainFrame)
+    KeybindButton.Name = "KeybindButton"
+    KeybindButton.Size = UDim2.new(0.5, 0, 1, 0)
+    KeybindButton.Position = UDim2.new(0.5, 0, 0, 0)
+    KeybindButton.BackgroundColor3 = moduleColors.Keybind.Background
+    KeybindButton.Text = currentKey
+    KeybindButton.Font = moduleFont
+    KeybindButton.TextColor3 = moduleColors.Text
+    KeybindButton.TextSize = 16
+    KeybindButton.AutoButtonColor = false
+    local kbCorner = Instance.new("UICorner", KeybindButton)
+    kbCorner.CornerRadius = UDim.new(0, 6)
+    
+    KeybindButton.MouseEnter:Connect(function()
+        if not isBinding then
+            KeybindButton.BackgroundColor3 = moduleColors.Keybind.Hover
+        end
+    end)
+    KeybindButton.MouseLeave:Connect(function()
+        if not isBinding then
+            KeybindButton.BackgroundColor3 = moduleColors.Keybind.Background
+        end
+    end)
+    
+    KeybindButton.MouseButton1Click:Connect(function()
+        isBinding = true
+        KeybindButton.Text = "..."
+        KeybindButton.BackgroundColor3 = moduleColors.Dropdown.Hover
+        
+        local connection
+        connection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+            if not gameProcessed and (input.UserInputType == Enum.UserInputType.Keyboard or input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.MouseButton2) then
+                if input.UserInputType == Enum.UserInputType.Keyboard then
+                    currentKey = input.KeyCode.Name
+                elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    currentKey = "Mouse1"
+                elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+                    currentKey = "Mouse2"
+                end
+                
+                isBinding = false
+                KeybindButton.Text = currentKey
+                KeybindButton.BackgroundColor3 = moduleColors.Keybind.Background
+                
+                if callback then
+                    callback(currentKey)
+                end
+                
+                connection:Disconnect()
+            end
+        end)
+    end)
+    
+    return MainFrame
+end
+
+-- ======= MINIMIZE/RESTORE FUNCTIONS (Unchanged) =======
+local ScreenGui = G2L["ScreenGui_1"]
+local Base = G2L["Base_2"]
+local Logo = G2L["Logo_25"]
+local MinButton = G2L["TextButton_e"]
+
+-- Save original positions
+local baseOriginalPos = Base.Position
+local logoOriginalPos = Logo.Position
+
+-- Create round draggable restore button (⛏️)
+local RestoreButton = Instance.new("TextButton")
+RestoreButton.Name = "RestoreButton"
+RestoreButton.Parent = ScreenGui
+RestoreButton.AnchorPoint = Vector2.new(0, 0.5)
+RestoreButton.Text = "" -- [FIX] Removed emoji
+RestoreButton.Size = UDim2.new(0, 60, 0, 60)
+RestoreButton.Position = UDim2.new(0, 10, 0.5, 0)
+RestoreButton.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+RestoreButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+RestoreButton.Font = okFont and Enum.Font.FredokaOne or Enum.Font.SourceSansBold
+RestoreButton.TextScaled = true
+RestoreButton.BackgroundTransparency = 0.2
+RestoreButton.Visible = false
+RestoreButton.ZIndex = 1000
+RestoreButton.AutoButtonColor = false
+
+-- [FIX] Add ImageLabel for the pickaxe icon
+local RestoreIcon = Instance.new("ImageLabel", RestoreButton)
+RestoreIcon.Name = "RestoreIcon"
+RestoreIcon.Image = "rbxassetid://92183937610889" -- [FIX] New ID
+RestoreIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+RestoreIcon.Size = UDim2.new(0.6, 0, 0.6, 0) -- 60% of the button size
+RestoreIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
+RestoreIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+RestoreIcon.BackgroundTransparency = 1
+RestoreIcon.ScaleType = Enum.ScaleType.Fit
+
+
+local restoreCorner = Instance.new("UICorner", RestoreButton)
+restoreCorner.CornerRadius = UDim.new(1, 0)
+
+local restoreGlow = Instance.new("UIStroke", RestoreButton)
+restoreGlow.Thickness = 3
+restoreGlow.Transparency = 0.5
+restoreGlow.Color = Color3.fromRGB(255, 255, 255)
+
+-- Hover glow (subtle)
+RestoreButton.MouseEnter:Connect(function()
+    TweenService:Create(restoreGlow, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Transparency = 0}):Play()
+    TweenService:Create(RestoreButton, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(40,40,40)}):Play()
+end)
+RestoreButton.MouseLeave:Connect(function()
+    TweenService:Create(restoreGlow, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Transparency = 0.5}):Play()
+    TweenService:Create(RestoreButton, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(25,25,25)}):Play()
+end)
+
+-- Draggable behavior (snappy)
+local dragging = false
+local dragOffset = Vector2.new(0,0)
+RestoreButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragOffset = input.Position - RestoreButton.AbsolutePosition
+        
+   
+	    input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local newX = input.Position.X - dragOffset.X
+        local newY = input.Position.Y - dragOffset.Y
+ 
+	    
+        RestoreButton.Position = UDim2.new(0, newX, 0, newY)
+    end
+end)
+
+-- Minimize / Restore logic (smooth, no bounce)
+local isMinimized = false
+
+local function minimizeUI()
+    if isMinimized then return end
+    isMinimized = true
+
+    local tweenInfo = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+    -- Slide and fade out (move left off-screen)
+    TweenService:Create(Base, tweenInfo, {
+        Position = UDim2.new(-1.2, 0, baseOriginalPos.Y.Scale, baseOriginalPos.Y.Offset),
+        BackgroundTransparency = 1
+    }):Play()
+ 
+	    TweenService:Create(Logo, tweenInfo, {
+        Position = UDim2.new(-1.2, 0, logoOriginalPos.Y.Scale, logoOriginalPos.Y.Offset),
+        BackgroundTransparency = 1
+    }):Play()
+
+    -- wait for animation to finish, then hide and show restore button
+    task.delay(0.25, function()
+        Base.Visible = false
+        Logo.Visible = false
+
+        -- show restore button quickly (pop-in)
+        RestoreButton.Position = UDim2.new(0, 10, 0.5, 0)
+  
+	    RestoreButton.Size = UDim2.new(0, 0, 0, 0)
+        RestoreButton.Visible = true
+        TweenService:Create(RestoreButton, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, 60, 0, 60)
+        }):Play()
+    end)
+end
+
+local function restoreUI()
+    if not isMinimized then return end
+    isMinimized = false
+
+    -- hide restore button immediately
+    RestoreButton.Visible = false
+
+    -- make Base/Logo 
+	visible and position them off-screen to left, then tween back to originals
+    Base.Visible = true
+    Logo.Visible = true
+    Base.Position = UDim2.new(-1.2, 0, baseOriginalPos.Y.Scale, baseOriginalPos.Y.Offset)
+    Logo.Position = UDim2.new(-1.2, 0, logoOriginalPos.Y.Scale, logoOriginalPos.Y.Offset)
+
+    local tweenInfo = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    TweenService:Create(Base, tweenInfo, {
+        Position = baseOriginalPos,
+        BackgroundTransparency = 0.4
+    }):Play()
+    TweenService:Create(Logo, tweenInfo, {
+        Position = logoOriginalPos,
+    
+	    BackgroundTransparency = 0.4
+    }):Play()
+end
+
+-- Connect buttons (safely)
+if MinButton and MinButton:IsA("TextButton") then
+    pcall(function()
+        MinButton.MouseButton1Click:Connect(minimizeUI)
+    end)
+end
+RestoreButton.MouseButton1Click:Connect(restoreUI)
+
+-- ======= [NEW] LINK/SHORTCUT BUTTONS & MENUS =======
+
+-- --- 1. Create the new buttons ---
+
+-- Settings Cog Button (in Links panel)
+local SettingsButton = Instance.new("TextButton")
+SettingsButton.Name = "SettingsButton"
+SettingsButton.Parent = G2L["Links_12"]
+SettingsButton.Size = UDim2.new(1, -20, 0, 50)
+SettingsButton.Position = UDim2.new(0.5, 0, 0, 10)
+SettingsButton.AnchorPoint = Vector2.new(0.5, 0)
+SettingsButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+SettingsButton.BackgroundTransparency = 1 
+SettingsButton.Text = "" 
+SettingsButton.AutoButtonColor = false
+local SettingsCorner = Instance.new("UICorner", SettingsButton)
+SettingsCorner.CornerRadius = UDim.new(0.2, 0)
+
+local SettingsImage = Instance.new("ImageLabel", SettingsButton)
+SettingsImage.Name = "ButtonIcon"
+SettingsImage.Image = "rbxassetid://72378491918047" -- [FIX] New ID
+SettingsImage.ImageColor3 = Color3.fromRGB(255, 255, 255) 
+SettingsImage.Size = UDim2.new(0, 30, 0, 30)
+SettingsImage.Position = UDim2.new(0.5, 0, 0.5, 0)
+SettingsImage.AnchorPoint = Vector2.new(0.5, 0.5)
+SettingsImage.BackgroundTransparency = 1
+SettingsImage.ScaleType = Enum.ScaleType.Fit
+
+
+-- Category Scrolling Frame (for future categories)
+local CategoryScroll = Instance.new("ScrollingFrame")
+CategoryScroll.Name = "CategoryScroll"
+CategoryScroll.Parent = G2L["Categories_3"]
+CategoryScroll.Size = UDim2.new(1, 0, 1, -70) 
+CategoryScroll.Position = UDim2.new(0, 0, 0, 0)
+CategoryScroll.BackgroundTransparency = 1
+CategoryScroll.BorderSizePixel = 0
+CategoryScroll.ScrollBarThickness = 0 
+CategoryScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y -- [MODIFIED]
+CategoryScroll.CanvasSize = UDim2.new(0,0,0,0) -- [MODIFIED]
+
+local CategoryListLayout = Instance.new("UIListLayout", CategoryScroll)
+CategoryListLayout.Padding = UDim.new(0, 10)
+CategoryListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local CategoryPadding = Instance.new("UIPadding", CategoryScroll)
+CategoryPadding.PaddingTop = UDim.new(0, 10)
+CategoryPadding.PaddingLeft = UDim2.new(0, 10)
+CategoryPadding.PaddingRight = UDim2.new(0, 10)
+CategoryPadding.PaddingBottom = UDim2.new(0, 10) 
+
+-- [REMOVED] Manual CanvasSize update function
+
+-- ======= [REMOVED] 10 DEMO CATEGORIES =======
+local categoryButtons = {} -- To manage selection state
+local selectedCategoryButton = nil -- To track the active category
+-- =================================================
+
+-- [FIX] Shortcuts Button layout completely redone
+local ShortcutsButton = Instance.new("TextButton")
+ShortcutsButton.Name = "ShortcutsButton"
+ShortcutsButton.Parent = G2L["Categories_3"] 
+ShortcutsButton.Size = UDim2.new(1, -20, 0, 50) 
+ShortcutsButton.Position = UDim2.new(0.5, 0, 1, -10) 
+ShortcutsButton.AnchorPoint = Vector2.new(0.5, 1) 
+ShortcutsButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+ShortcutsButton.BackgroundTransparency = 1 
+ShortcutsButton.Text = "" 
+ShortcutsButton.AutoButtonColor = false
+local ShortcutsCorner = Instance.new("UICorner", ShortcutsButton)
+ShortcutsCorner.CornerRadius = UDim.new(0.2, 0)
+
+local S_ListLayout = Instance.new("UIListLayout", ShortcutsButton)
+S_ListLayout.FillDirection = Enum.FillDirection.Horizontal
+S_ListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+S_ListLayout.Padding = UDim.new(0, 5)
+
+local S_Padding = Instance.new("UIPadding", ShortcutsButton)
+S_Padding.PaddingLeft = UDim.new(0, 10)
+
+local S_Icon = Instance.new("ImageLabel", ShortcutsButton)
+S_Icon.Name = "ButtonIcon"
+S_Icon.Image = "rbxassetid://85846095101861" -- [FIX] New ID
+S_Icon.Size = UDim2.new(0, 30, 0, 30) 
+S_Icon.ImageColor3 = Color3.fromRGB(255, 255, 255) 
+S_Icon.BackgroundTransparency = 1
+S_Icon.ScaleType = Enum.ScaleType.Fit
+
+local S_Text = Instance.new("TextLabel", ShortcutsButton)
+S_Text.Name = "ButtonText"
+S_Text.Text = "Shortcuts"
+S_Text.Font = okFont and Enum.Font.FredokaOne or Enum.Font.SourceSansBold
+S_Text.TextSize = 24
+S_Text.TextColor3 = Color3.fromRGB(255, 255, 255) 
+S_Text.BackgroundTransparency = 1
+S_Text.TextXAlignment = Enum.TextXAlignment.Left
+S_Text.Size = UDim2.new(1, -45, 1, 0) 
+
+
+-- --- 2. Create the new menus (cloning style from original Modules_15) ---
+
+-- Settings Menu
+local SettingsMenu = Instance.new("Frame")
+SettingsMenu.Name = "SettingsMenu"
+SettingsMenu.Parent = G2L["Base_2"]
+SettingsMenu.Size = G2L["Modules_15"].Size
+SettingsMenu.Position = G2L["Modules_15"].Position
+SettingsMenu.BackgroundTransparency = G2L["Modules_15"].BackgroundTransparency -- [MODIFIED]
+SettingsMenu.BackgroundColor3 = G2L["Modules_15"].BackgroundColor3 -- [MODIFIED]
+SettingsMenu.Visible = false -- Start hidden
+G2L["UICorner_16"]:Clone().Parent = SettingsMenu
+G2L["UIStroke_17"]:Clone().Parent = SettingsMenu
+
+-- [NEW] Add ListLayout and Padding to SettingsMenu
+local SettingsListLayout = Instance.new("UIListLayout", SettingsMenu)
+SettingsListLayout.Padding = UDim.new(0, 10)
+SettingsListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+SettingsListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local SettingsPadding = Instance.new("UIPadding", SettingsMenu)
+SettingsPadding.PaddingTop = UDim.new(0, 10)
+SettingsPadding.PaddingLeft = UDim2.new(0, 10)
+SettingsPadding.PaddingRight = UDim2.new(0, 10)
+SettingsPadding.PaddingBottom = UDim2.new(0, 10)
+
+-- [NEW] Add Opacity Slider
+-- RestoreButton is defined above
+local transparencySlider = createModuleSlider("Restore Opacity", 0, 100, 80, function(value)
+    -- value is 0-100 (0=transparent, 100=opaque)
+    RestoreButton.BackgroundTransparency = 1 - (value / 100)
+end)
+transparencySlider.Parent = SettingsMenu
+transparencySlider.LayoutOrder = 1
+
+-- [REMOVED] SettingsLabel
+
+-- Shortcuts Menu
+local ShortcutsMenu = Instance.new("Frame")
+ShortcutsMenu.Name = "ShortcutsMenu"
+ShortcutsMenu.Parent = G2L["Base_2"]
+ShortcutsMenu.Size = G2L["Modules_15"].Size
+ShortcutsMenu.Position = G2L["Modules_15"].Position
+ShortcutsMenu.BackgroundTransparency = G2L["Modules_15"].BackgroundTransparency -- [MODIFIED]
+ShortcutsMenu.BackgroundColor3 = G2L["Modules_15"].BackgroundColor3 -- [MODIFIED]
+ShortcutsMenu.Visible = false -- Start hidden
+G2L["UICorner_16"]:Clone().Parent = ShortcutsMenu
+G2L["UIStroke_17"]:Clone().Parent = ShortcutsMenu
+local ShortcutsLabel = Instance.new("TextLabel", ShortcutsMenu)
+ShortcutsLabel.Size = UDim2.new(1, -20, 0, 50)
+ShortcutsLabel.Position = UDim2.new(0.5, 0, 0, 10)
+ShortcutsLabel.AnchorPoint = Vector2.new(0.5, 0)
+ShortcutsLabel.Text = "SHORTCUTS MENU"
+ShortcutsLabel.Font = okFont and Enum.Font.FredokaOne or Enum.Font.SourceSansBold
+ShortcutsLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+ShortcutsLabel.TextScaled = true
+ShortcutsLabel.BackgroundTransparency = 1
+
+-- --- 3. Connect the click logic ---
+
+local selectedColor = Color3.fromRGB(26, 174, 93) -- Green
+local selectedTransparency = 0 -- Solid
+local deselectedTransparency = 1 -- Transparent
+
+local function deselectAllTabs()
+    -- Deselect Settings
+    SettingsButton.BackgroundTransparency = deselectedTransparency
+    
+    -- Deselect Shortcuts
+    ShortcutsButton.BackgroundTransparency = deselectedTransparency
+    
+    -- Deselect all 10 category buttons
+    for _, button in ipairs(categoryButtons) do
+        button.BackgroundTransparency = deselectedTransparency
+    end
+    selectedCategoryButton = nil -- Clear the selected category
+end
+
+local function hideAllPanels()
+    G2L["Modules_15"].Visible = false 
+   
+	SettingsMenu.Visible = false
+    ShortcutsMenu.Visible = false
+end
+
+SettingsButton.MouseButton1Click:Connect(function()
+    if SettingsMenu.Visible then 
+        return
+    end
+    
+    hideAllPanels()
+    deselectAllTabs()
+    
+    SettingsMenu.Visible = true
+    
+    SettingsButton.BackgroundTransparency = selectedTransparency
+    SettingsButton.BackgroundColor3 = selectedColor
+end)
+
+ShortcutsButton.MouseButton1Click:Connect(function()
+    if ShortcutsMenu.Visible then 
+        return
+    end
+    
+    hideAllPanels()
+    deselectAllTabs()
+   
+	    
+    ShortcutsMenu.Visible = true
+    
+    ShortcutsButton.BackgroundTransparency = selectedTransparency
+    ShortcutsButton.BackgroundColor3 = selectedColor
+end)
+
+-- [NEW] Connect click logic for all 10 category buttons
+for _, newCategoryButton in ipairs(categoryButtons) do
+    newCategoryButton.MouseButton1Click:Connect(function()
+        if selectedCategoryButton == newCategoryButton then 
+            return
+        end
+        
+        hideAllPanels()
+        deselectAllTabs()
+  
+	       
+        G2L["Modules_15"].Visible = true 
+        
+        newCategoryButton.BackgroundTransparency = selectedTransparency
+        newCategoryButton.BackgroundColor3 = selectedColor
+        selectedCategoryButton = newCategoryButton
+    end)
+end
+-- ====================================================
+
+-- [REMOVED] Demo module population
+
+-- End of script
